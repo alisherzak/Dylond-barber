@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/",
+      "destination": "/Dylans%20Moda%20Barbers.html"
+    }
+  ]
+}

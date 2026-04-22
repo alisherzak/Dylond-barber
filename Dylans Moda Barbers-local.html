@@ -1,0 +1,1233 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dylans Moda Barbers - Traditional Turkish Barbers</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="http://localhost:3000/lib/react.js"></script>
+<script src="http://localhost:3000/lib/react-dom.js"></script>
+<script src="http://localhost:3000/lib/babel.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --black: #16110e;
+    --ivory: #f7f1e8;
+    --ivory-dark: #eadfce;
+    --forest: #4d6554;
+    --gold: #c06f3b;
+    --gold-light: #d78b52;
+    --gray: #66594f;
+    --gray-light: #b8ab9b;
+    --white: #fffaf4;
+    --olive: #7e8d74;
+    --card-shadow: 0 18px 45px rgba(44, 23, 11, 0.12);
+  }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Manrope', sans-serif;
+    background:
+      radial-gradient(circle at top left, rgba(192,111,59,0.12), transparent 28%),
+      linear-gradient(180deg, #fbf6ee 0%, var(--ivory) 38%, #f4ebde 100%);
+    color: var(--black);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  h1, h2, h3, h4 {
+    font-family: 'Cormorant Garamond', serif;
+    line-height: 1.1;
+  }
+  a { text-decoration: none; color: inherit; }
+  img { display: block; max-width: 100%; }
+  button { cursor: pointer; border: none; font-family: inherit; }
+
+  .sr-only { position: absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0); }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(28px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+  .fade-up { animation: fadeUp 0.7s ease both; }
+  .fade-in { animation: fadeIn 0.6s ease both; }
+
+  .reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.65s ease, transform 0.65s ease; }
+  .reveal.visible { opacity: 1; transform: none; }
+
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--ivory-dark); }
+  ::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 3px; }
+
+  .mobile-bar {
+    display: none;
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 1000;
+    background: var(--black);
+    padding: 10px 16px 14px;
+    gap: 10px;
+  }
+  @media (max-width: 768px) {
+    .mobile-bar { display: flex; }
+  }
+  .mobile-bar a {
+    flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px;
+    height: 46px; border-radius: 6px;
+    font-weight: 500; font-size: 14px; letter-spacing: 0.04em;
+    transition: opacity 0.2s;
+  }
+  .mobile-bar a:active { opacity: 0.8; }
+  .mobile-bar .mb-book { background: var(--gold); color: var(--black); }
+  .mobile-bar .mb-call { background: var(--forest); color: var(--ivory); border: 1px solid rgba(255,255,255,0.12); }
+
+  @media (max-width: 768px) {
+    #hero-grid { grid-template-columns: 1fr !important; }
+    #about-grid { grid-template-columns: 1fr !important; gap: 32px !important; }
+    #why-us-grid { grid-template-columns: 1fr !important; gap: 40px !important; }
+    #why-us-points { grid-template-columns: 1fr !important; }
+    #location-grid { grid-template-columns: 1fr !important; gap: 32px !important; }
+    #contact-grid { grid-template-columns: 1fr !important; gap: 40px !important; }
+    #contact-name-row { grid-template-columns: 1fr !important; }
+    #footer-grid { grid-template-columns: 1fr 1fr !important; gap: 32px !important; }
+#conversion-bar { grid-template-columns: 1fr 1fr !important; }
+    #team-grid { grid-template-columns: 1fr !important; }
+  }
+  @media (max-width: 480px) {
+    #footer-grid { grid-template-columns: 1fr !important; }
+    #conversion-bar { grid-template-columns: 1fr !important; }
+  }
+
+  #tweaks-panel {
+    display: none;
+    position: fixed; bottom: 70px; right: 16px; z-index: 2000;
+    background: var(--black); color: var(--ivory);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 10px; padding: 20px; width: 240px;
+    font-size: 13px; box-shadow: 0 12px 40px rgba(0,0,0,0.4);
+  }
+  #tweaks-panel.open { display: block; }
+  #tweaks-close { position: absolute; top: 12px; right: 12px; background: none; border: none; color: var(--gold); font-size: 18px; cursor: pointer; padding: 4px; }
+  #tweaks-close:hover { opacity: 0.8; }
+  @media (max-width: 768px) {
+    #tweaks-panel { bottom: auto; top: 60px; right: 12px; left: 12px; width: auto; max-width: 280px; }
+  }
+  #tweaks-panel h4 { font-family: 'Manrope', sans-serif; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold); margin-bottom: 14px; }
+  #tweaks-panel label { display: block; margin-bottom: 10px; color: var(--gray-light); }
+  #tweaks-panel input[type=color] { width: 100%; height: 32px; border: none; border-radius: 4px; cursor: pointer; background: none; }
+  #tweaks-panel select { width: 100%; background: #2a2a26; color: var(--ivory); border: 1px solid #444; border-radius: 4px; padding: 6px 8px; font-size: 13px; margin-top: 4px; }
+  #tweaks-panel input[type=checkbox] { margin-right: 6px; accent-color: var(--gold); }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<div class="mobile-bar">
+  <a href="#location" class="mb-book">✦ Find Us</a>
+  <a href="tel:01225287219" class="mb-call">📞 Call Us</a>
+</div>
+
+<div id="tweaks-panel">
+  <button id="tweaks-close" onclick="document.getElementById('tweaks-panel').classList.remove('open')">×</button>
+  <h4>Tweaks</h4>
+  <label>Accent Colour<br><input type="color" id="tw-accent" value="#C06F3B"></label>
+  <label>Header Style<br>
+    <select id="tw-header">
+      <option value="dark">Dark</option>
+      <option value="light">Light</option>
+    </select>
+  </label>
+  <label><input type="checkbox" id="tw-pricing" checked> Show Pricing</label>
+  <label><input type="checkbox" id="tw-animations" checked> Reveal Animations</label>
+</div>
+
+<script type="text/babel">
+const { useState, useEffect, useRef } = React;
+
+// ─── HEADER ───────────────────────────────────────────────────────────────────
+function Header() {
+  const [scrolled, setScrolled] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 60);
+    window.addEventListener('scroll', onScroll);
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  const nav = [
+    ['About', '#about'],
+    ['Services', '#services'],
+    ['Our Barbers', '#team'],
+    ['Gallery', '#gallery'],
+    ['Reviews', '#reviews'],
+    ['Location', '#location'],
+    ['Contact', '#contact'],
+  ];
+
+  const headerStyle = {
+    position: 'fixed', top: 0, left: 0, right: 0, zIndex: 900,
+    transition: 'background 0.4s, box-shadow 0.4s, padding 0.3s',
+    background: scrolled ? 'rgba(22,17,14,0.9)' : 'transparent',
+    boxShadow: scrolled ? '0 10px 30px rgba(24,15,10,0.18)' : 'none',
+    backdropFilter: scrolled ? 'blur(12px)' : 'none',
+    padding: scrolled ? '14px 0' : '22px 0',
+  };
+
+  return (
+    <header style={headerStyle}>
+      <div style={{maxWidth:1200,margin:'0 auto',padding:'0 24px',display:'flex',alignItems:'center',justifyContent:'space-between'}}>
+        <a href="#" style={{display:'flex',alignItems:'center',gap:10}}>
+          <span style={{width:54,height:54,borderRadius:'18px',background:'rgba(247,241,232,0.96)',display:'flex',alignItems:'center',justifyContent:'center',boxShadow:'0 12px 24px rgba(0,0,0,0.12)'}}>
+            <img src="assets/logo.png" alt="Dylans Moda Barbers" style={{height:44,width:44,objectFit:'contain'}}/>
+          </span>
+          <span style={{fontFamily:"'Cormorant Garamond',serif",fontSize:18,fontWeight:700,letterSpacing:'0.06em',color:'#F6F1E8',lineHeight:1}}>
+            DYLANS MODA<br/><span style={{fontSize:10,letterSpacing:'0.22em',fontFamily:"'Manrope',sans-serif",fontWeight:400,color:'var(--gold)'}}>BARBERS · BATH</span>
+          </span>
+        </a>
+
+        <nav style={{display:'flex',gap:32,alignItems:'center'}} className="desktop-nav">
+          {nav.map(([label, href]) => (
+            <a key={label} href={href} style={{fontSize:13,letterSpacing:'0.08em',color:'rgba(246,241,232,0.8)',fontWeight:400,transition:'color 0.2s'}}
+              onMouseEnter={e=>e.target.style.color='var(--gold)'}
+              onMouseLeave={e=>e.target.style.color='rgba(246,241,232,0.8)'}
+            >{label}</a>
+          ))}
+          <a href="tel:01225287219" style={{
+            background:'var(--gold)',color:'var(--black)',
+            padding:'9px 22px',borderRadius:4,fontSize:13,fontWeight:600,
+            letterSpacing:'0.07em',transition:'opacity 0.2s',
+          }}
+            onMouseEnter={e=>e.target.style.opacity='0.85'}
+            onMouseLeave={e=>e.target.style.opacity='1'}
+          >Call Us</a>
+        </nav>
+
+        <button onClick={() => setMenuOpen(!menuOpen)} style={{background:'none',border:'none',cursor:'pointer',padding:8,display:'none'}} className="hamburger">
+          <div style={{width:24,height:2,background:'#F6F1E8',marginBottom:5,transition:'transform 0.3s',transform:menuOpen?'rotate(45deg) translate(5px,5px)':'none'}}/>
+          <div style={{width:24,height:2,background:'#F6F1E8',marginBottom:5,opacity:menuOpen?0:1,transition:'opacity 0.2s'}}/>
+          <div style={{width:24,height:2,background:'#F6F1E8',transition:'transform 0.3s',transform:menuOpen?'rotate(-45deg) translate(5px,-5px)':'none'}}/>
+        </button>
+      </div>
+
+      <div style={{
+        background:'rgba(22,17,14,0.96)',overflow:'hidden',
+        maxHeight: menuOpen ? 400 : 0, transition:'max-height 0.4s ease',
+      }}>
+        <div style={{padding:'12px 24px 24px',display:'flex',flexDirection:'column',gap:4}}>
+          {nav.map(([label, href]) => (
+            <a key={label} href={href} onClick={() => setMenuOpen(false)} style={{
+              color:'#F6F1E8',fontSize:16,fontFamily:"'Cormorant Garamond',serif",fontWeight:500,
+              padding:'10px 0',borderBottom:'1px solid rgba(255,255,255,0.07)',letterSpacing:'0.04em',
+            }}>{label}</a>
+          ))}
+          <a href="tel:01225287219" onClick={() => setMenuOpen(false)} style={{
+            marginTop:12,background:'var(--gold)',color:'var(--black)',
+            padding:'12px',borderRadius:4,textAlign:'center',fontWeight:600,letterSpacing:'0.06em',fontSize:14,
+          }}>Call Us</a>
+        </div>
+      </div>
+
+      <style>{`
+        @media (max-width: 900px) { .desktop-nav { display: none !important; } .hamburger { display: block !important; } }
+      `}</style>
+    </header>
+  );
+}
+
+// ─── HERO ─────────────────────────────────────────────────────────────────────
+function Hero() {
+  return (
+    <section id="hero" style={{position:'relative',minHeight:720,display:'flex',alignItems:'center',overflow:'hidden',background:'var(--black)'}}>
+      <div style={{
+        position:'absolute',inset:0,
+        backgroundImage:"url('assets/shop.jpg')",
+        backgroundSize:'cover',backgroundPosition:'center center',
+        opacity:0.78,
+      }}/>
+      <div style={{position:'absolute',inset:0,background:'linear-gradient(90deg, rgba(22,17,14,0.88) 0%, rgba(22,17,14,0.68) 42%, rgba(22,17,14,0.24) 78%)'}}/>
+      <div style={{position:'absolute',inset:0,background:'radial-gradient(circle at top left, rgba(192,111,59,0.28), transparent 34%)'}}/>
+      <div style={{position:'absolute',bottom:0,left:0,right:0,height:160,background:'linear-gradient(to top, rgba(22,17,14,0.88), transparent)'}}/>
+
+      <div style={{position:'relative',zIndex:2,maxWidth:1200,margin:'0 auto',padding:'140px 24px 96px',width:'100%'}}>
+        <div id="hero-grid" style={{display:'grid',gridTemplateColumns:'minmax(0, 1.2fr) minmax(280px, 0.8fr)',gap:36,alignItems:'end'}}>
+        <div style={{maxWidth:640}}>
+          <p style={{
+            fontFamily:"'Manrope',sans-serif",fontSize:12,letterSpacing:'0.22em',
+            textTransform:'uppercase',color:'var(--gold)',marginBottom:20,
+            animation:'fadeUp 0.6s ease both',
+          }}>Central Bath · Est. in the heart of the city</p>
+
+          <h1 style={{
+            fontFamily:"'Cormorant Garamond',serif",
+            fontSize:'clamp(52px,7vw,88px)',fontWeight:600,
+            color:'#F6F1E8',lineHeight:1.0,marginBottom:24,
+            animation:'fadeUp 0.7s 0.1s ease both',
+          }}>
+            Sharp Cuts.<br/>Expert Grooming.<br/>
+            <span style={{color:'var(--gold)'}}>Central Bath.</span>
+          </h1>
+
+          <p style={{
+            color:'rgba(246,241,232,0.72)',fontSize:'clamp(15px,2vw,18px)',lineHeight:1.65,
+            maxWidth:480,marginBottom:36,fontWeight:300,
+            animation:'fadeUp 0.7s 0.2s ease both',
+          }}>
+            Traditional Turkish barbering with a warmer welcome. Sharp cuts, clean fades, proper shaves, and a more personal in-store experience in the heart of Bath.
+          </p>
+
+          <div style={{display:'flex',gap:14,flexWrap:'wrap',animation:'fadeUp 0.7s 0.3s ease both'}}>
+            <a href="tel:01225287219" style={{
+              background:'var(--gold)',color:'var(--black)',
+              padding:'15px 34px',borderRadius:4,fontWeight:600,
+              fontSize:15,letterSpacing:'0.07em',transition:'opacity 0.2s',display:'inline-block',
+            }}
+              onMouseEnter={e=>e.target.style.opacity='0.87'}
+              onMouseLeave={e=>e.target.style.opacity='1'}
+            >Call 01225 287219</a>
+            <a href="#about" style={{
+              border:'1px solid rgba(246,241,232,0.35)',color:'#F6F1E8',
+              padding:'15px 30px',borderRadius:4,fontWeight:400,
+              fontSize:15,letterSpacing:'0.05em',transition:'border-color 0.2s',display:'inline-block',
+            }}
+              onMouseEnter={e=>e.target.style.borderColor='var(--gold)'}
+              onMouseLeave={e=>e.target.style.borderColor='rgba(246,241,232,0.35)'}
+            >About Moda →</a>
+          </div>
+
+          <div style={{display:'flex',gap:24,flexWrap:'wrap',marginTop:40,animation:'fadeUp 0.7s 0.4s ease both'}}>
+            {['Cay & Apple Tea','Walk-ins Welcome','5 TV Stations','Central Bath'].map(t => (
+              <div key={t} style={{display:'flex',alignItems:'center',gap:7,color:'rgba(246,241,232,0.6)',fontSize:13,letterSpacing:'0.03em'}}>
+                <span style={{width:5,height:5,borderRadius:'50%',background:'var(--gold)',display:'inline-block',flexShrink:0}}/>
+                {t}
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <aside className="reveal" style={{
+          alignSelf:'center',
+          background:'rgba(247,241,232,0.92)',
+          border:'1px solid rgba(255,255,255,0.5)',
+          borderRadius:26,
+          padding:'28px 24px',
+          boxShadow:'var(--card-shadow)',
+          backdropFilter:'blur(8px)',
+          color:'var(--black)',
+        }}>
+          <p style={{fontSize:11,letterSpacing:'0.18em',textTransform:'uppercase',color:'var(--gold)',marginBottom:12}}>First Impression</p>
+          <h3 style={{fontFamily:"'Cormorant Garamond',serif",fontSize:34,fontWeight:600,marginBottom:14}}>A proper welcome before the cut starts.</h3>
+          <p style={{color:'var(--gray)',fontSize:14,lineHeight:1.75,marginBottom:18}}>
+            Guests are welcomed in with complimentary cay, apple tea and free WiFi before they settle into the chair.
+          </p>
+          <div style={{display:'grid',gap:10}}>
+            {[
+              ['Hospitality', 'Complimentary Turkish tea and apple tea'],
+              ['In Store', 'Five stations fitted with personal TVs'],
+              ['Atmosphere', 'Relaxed, friendly and detail-focused service'],
+            ].map(([label, value]) => (
+              <div key={label} style={{padding:'12px 14px',borderRadius:16,background:'rgba(192,111,59,0.08)',border:'1px solid rgba(192,111,59,0.14)'}}>
+                <div style={{fontSize:11,letterSpacing:'0.12em',textTransform:'uppercase',color:'var(--gold)',marginBottom:4}}>{label}</div>
+                <div style={{fontSize:14,color:'var(--black)',lineHeight:1.5}}>{value}</div>
+              </div>
+            ))}
+          </div>
+        </aside>
+        </div>
+      </div>
+
+      <div style={{position:'absolute',bottom:36,left:'50%',transform:'translateX(-50%)',animation:'fadeIn 1s 1s ease both',zIndex:2}}>
+        <div style={{width:1,height:50,background:'linear-gradient(to bottom, transparent, var(--gold))',margin:'0 auto'}}/>
+      </div>
+    </section>
+  );
+}
+
+// ─── CONVERSION BAR ───────────────────────────────────────────────────────────
+function ConversionBar() {
+  return (
+    <section style={{background:'var(--forest)',padding:'0'}}>
+      <div style={{maxWidth:1200,margin:'0 auto',padding:'0 24px'}}>
+        <div id="conversion-bar" style={{
+          display:'grid',
+          gridTemplateColumns:'repeat(auto-fit, minmax(180px, 1fr))',
+          gap:0,
+        }}>
+          {[
+            {icon:'📍', label:'Location', value:'The Corridor, Bath'},
+            {icon:'📞', label:'Phone', value:'01225 287219', href:'tel:01225287219'},
+            {icon:'🕐', label:'Mon–Sat', value:'9:00am – 6:30pm'},
+            {icon:'🕐', label:'Sunday', value:'10:00am – 4:30pm'},
+          ].map(({icon,label,value,href}) => (
+            <a key={label} href={href||'#location'} style={{
+              display:'flex',alignItems:'center',gap:12,
+              padding:'18px 20px',
+              borderRight:'1px solid rgba(255,255,255,0.08)',
+              transition:'background 0.2s',color:'#F6F1E8',
+            }}
+              onMouseEnter={e=>e.currentTarget.style.background='rgba(255,255,255,0.05)'}
+              onMouseLeave={e=>e.currentTarget.style.background='transparent'}
+            >
+              <span style={{fontSize:18}}>{icon}</span>
+              <div>
+                <div style={{fontSize:10,letterSpacing:'0.14em',textTransform:'uppercase',color:'rgba(246,241,232,0.5)',marginBottom:2}}>{label}</div>
+                <div style={{fontSize:14,fontWeight:500,color:'#F6F1E8'}}>{value}</div>
+              </div>
+            </a>
+          ))}
+          <a href="tel:01225287219" style={{
+            display:'flex',alignItems:'center',justifyContent:'center',
+            background:'var(--gold)',color:'var(--black)',
+            padding:'18px 20px',fontWeight:600,fontSize:14,letterSpacing:'0.08em',
+            transition:'opacity 0.2s',
+          }}
+            onMouseEnter={e=>e.target.style.opacity='0.87'}
+            onMouseLeave={e=>e.target.style.opacity='1'}
+          >Call Now →</a>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// ─── ABOUT ────────────────────────────────────────────────────────────────────
+function About() {
+  const touches = [
+    'Welcomed in with complimentary cay and apple tea',
+    'Free WiFi while you settle in or wait',
+    'Bath\'s first Turkish barber shop',
+    'Five personal TV stations across the shop',
+  ];
+
+  return (
+    <section id="about" style={{padding:'96px 0 72px',background:'transparent'}}>
+      <div style={{maxWidth:1200,margin:'0 auto',padding:'0 24px'}}>
+        <div id="about-grid" style={{display:'grid',gridTemplateColumns:'minmax(0, 1.05fr) minmax(320px, 0.95fr)',gap:44,alignItems:'center'}}>
+          <div className="reveal">
+            <p style={{fontSize:11,letterSpacing:'0.2em',textTransform:'uppercase',color:'var(--gold)',marginBottom:12}}>About Us</p>
+            <h2 style={{fontFamily:"'Cormorant Garamond',serif",fontSize:'clamp(38px,5vw,58px)',fontWeight:600,color:'var(--black)',marginBottom:18}}>
+              More than a haircut. A proper Moda welcome.
+            </h2>
+            <p style={{color:'var(--gray)',fontSize:16,lineHeight:1.8,marginBottom:18,maxWidth:590}}>
+              Established in 2015 inside Bath's historic Corridor, Dylans Moda Barbers blends traditional Turkish barbering with contemporary men's hairdressing and a more personal, unhurried atmosphere.
+            </p>
+            <p style={{color:'var(--gray)',fontSize:16,lineHeight:1.8,marginBottom:26,maxWidth:590}}>
+              The experience starts before the service itself: clients are greeted warmly, offered complimentary cay or apple tea, and invited to settle in with free WiFi while the team prepares the chair.
+            </p>
+            <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit, minmax(220px, 1fr))',gap:12}}>
+              {touches.map((touch) => (
+                <div key={touch} style={{background:'rgba(255,250,244,0.88)',border:'1px solid rgba(192,111,59,0.14)',borderRadius:18,padding:'16px 18px',boxShadow:'0 8px 20px rgba(54,31,15,0.05)'}}>
+                  <div style={{display:'flex',gap:10,alignItems:'flex-start'}}>
+                    <span style={{width:9,height:9,borderRadius:'50%',background:'var(--gold)',marginTop:6,flexShrink:0}}/>
+                    <span style={{color:'var(--black)',fontSize:14,lineHeight:1.65}}>{touch}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="reveal" style={{position:'relative'}}>
+            <div style={{position:'absolute',inset:'-18px auto auto -18px',width:120,height:120,borderRadius:'32px',background:'rgba(126,141,116,0.14)',filter:'blur(2px)'}}/>
+            <div style={{background:'var(--white)',borderRadius:28,padding:'18px',boxShadow:'var(--card-shadow)',position:'relative'}}>
+              <div style={{overflow:'hidden',borderRadius:20,marginBottom:18}}>
+                <img src="assets/shop.jpg" alt="Interior of Dylans Moda Barbers" style={{width:'100%',height:360,objectFit:'cover'}}/>
+              </div>
+              <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:12}}>
+                <div style={{padding:'16px',borderRadius:18,background:'rgba(77,101,84,0.08)'}}>
+                  <div style={{fontSize:11,letterSpacing:'0.14em',textTransform:'uppercase',color:'var(--gold)',marginBottom:6}}>Since</div>
+                  <div style={{fontFamily:"'Cormorant Garamond',serif",fontSize:28,fontWeight:600,color:'var(--black)'}}>2015</div>
+                </div>
+                <div style={{padding:'16px',borderRadius:18,background:'rgba(192,111,59,0.08)'}}>
+                  <div style={{fontSize:11,letterSpacing:'0.14em',textTransform:'uppercase',color:'var(--gold)',marginBottom:6}}>Setup</div>
+                  <div style={{fontFamily:"'Cormorant Garamond',serif",fontSize:28,fontWeight:600,color:'var(--black)'}}>5 Stations</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// ─── SERVICES ─────────────────────────────────────────────────────────────────
+function Services() {
+  const [showPricing, setShowPricing] = useState(true);
+  useEffect(() => {
+    const handler = e => setShowPricing(e.detail?.showPricing !== false);
+    window.addEventListener('tweaksChanged', handler);
+    return () => window.removeEventListener('tweaksChanged', handler);
+  }, []);
+
+  const categories = [
+    {
+      label: 'Haircuts', icon: '✂',
+      items: [
+        { name: 'Hair Cut', price: '£18', desc: 'Classic Turkish barber cut shaped to your style and face.' },
+        { name: 'Full Scissors Hair Cut', price: '£20', desc: 'Detailed scissor work for natural movement and control.' },
+        { name: 'Students Hair Cut (12+)', price: '£15', desc: 'Student rate with the same precision finish.' },
+        { name: 'Students Skin Fade (12+)', price: '£17', desc: 'Clean student fade with sharp detailing.' },
+        { name: 'Children Under 11', price: '£13', desc: 'Calm, tidy cuts for younger clients.' },
+        { name: 'Clippers Cut (All Over)', price: '£13', desc: 'Quick all-over clipper cut, even and clean.' },
+        { name: 'OAP (Mon-Thurs)', price: '£15', desc: 'Weekday OAP rate from Monday to Thursday.' },
+        { name: 'Skin Fade Hair Cut', price: '£20', desc: 'Signature low/mid/high skin fade with crisp edges.' },
+        { name: 'VIP Skin Fade', price: '£28', desc: 'Skin fade with cut throat detailing, hot towel and wash.' },
+      ]
+    },
+    {
+      label: 'Shaves', icon: '🪒',
+      items: [
+        { name: 'Turkish Shave & Hot Towel', price: '£18', desc: 'Traditional Turkish shave ritual with hot towel treatment.' },
+        { name: 'Designer Shave & Hot Towel', price: '£20', desc: 'Sharper styling finish with full hot towel service.' },
+        { name: 'Head Shave & Hot Towel', price: '£18', desc: 'Clean head shave, smooth finish, hot towel included.' },
+        { name: 'Patterns', price: 'From £10', desc: 'Creative pattern detailing and line work.' },
+        { name: 'Face Mask', price: '£12', desc: 'Deep cleansing face mask to refresh skin.' },
+        { name: 'Beard Trim', price: 'From £5', desc: 'Shape, tidy and sharpen beard lines.' },
+        { name: 'Hot Towel', price: '£5', desc: 'Add-on hot towel finish for comfort and detail.' },
+      ]
+    },
+    {
+      label: 'Moda Special', icon: '♛',
+      items: [
+        { name: 'Dylans Moda Special', price: '£48', desc: 'Hair cut, Turkish shave, face mask, steam hot towel, massage, wash and blow dry.', featured: true },
+      ]
+    },
+  ];
+
+  return (
+    <section id="services" style={{padding:'96px 0',background:'var(--ivory)'}}>
+      <div style={{maxWidth:1200,margin:'0 auto',padding:'0 24px'}}>
+        <div className="reveal" style={{textAlign:'center',marginBottom:64}}>
+          <p style={{fontSize:11,letterSpacing:'0.2em',textTransform:'uppercase',color:'var(--gold)',marginBottom:12}}>Services & Rituals</p>
+          <h2 style={{fontFamily:"'Cormorant Garamond',serif",fontSize:'clamp(38px,5vw,58px)',fontWeight:600,color:'var(--black)',marginBottom:16}}>Services & Pricing</h2>
+          <p style={{color:'var(--gray)',maxWidth:520,margin:'0 auto',lineHeight:1.7,fontSize:16}}>Classic cuts, Turkish shave traditions, and signature finishing details delivered with a calmer, more personal pace.</p>
+        </div>
+
+        {categories.map(cat => (
+          <div key={cat.label} style={{marginBottom:56}}>
+            <div className="reveal" style={{display:'flex',alignItems:'center',gap:14,marginBottom:28}}>
+              <span style={{fontSize:20}}>{cat.icon}</span>
+              <h3 style={{fontFamily:"'Cormorant Garamond',serif",fontSize:28,fontWeight:600,color:'var(--black)'}}>{cat.label}</h3>
+              <div style={{flex:1,height:1,background:'var(--ivory-dark)',marginLeft:8}}/>
+            </div>
+            <div style={{
+              display:'grid',
+              gridTemplateColumns: cat.label === 'Moda Special' ? '1fr' : 'repeat(auto-fill, minmax(300px, 1fr))',
+              gap:16,
+            }}>
+              {cat.items.map(svc => (
+                <div key={svc.name} className="reveal" style={{
+                  background: svc.featured ? 'var(--black)' : 'var(--white)',
+                  border: svc.featured ? '1px solid var(--gold)' : '1px solid var(--ivory-dark)',
+                  borderRadius:8,padding:svc.featured?'36px 40px':'24px 28px',
+                  display:'flex',flexDirection: svc.featured ? 'row' : 'column',
+                  alignItems: svc.featured ? 'center' : 'flex-start',
+                  justifyContent: svc.featured ? 'space-between' : 'flex-start',
+                  gap: svc.featured ? 24 : 12,
+                  flexWrap:'wrap',
+                  transition:'box-shadow 0.25s, transform 0.25s',
+                  cursor:'default',
+                }}
+                  onMouseEnter={e=>{e.currentTarget.style.boxShadow='0 8px 28px rgba(0,0,0,0.08)';e.currentTarget.style.transform='translateY(-2px)';}}
+                  onMouseLeave={e=>{e.currentTarget.style.boxShadow='none';e.currentTarget.style.transform='none';}}
+                >
+                  <div style={{flex:1}}>
+                    <div style={{display:'flex',alignItems:'baseline',justifyContent:'space-between',gap:16,marginBottom:8,flexWrap:'wrap'}}>
+                      <span style={{fontFamily:"'Cormorant Garamond',serif",fontSize:svc.featured?24:20,fontWeight:600,color:svc.featured?'#F6F1E8':'var(--black)'}}>{svc.name}</span>
+                      {showPricing && <span style={{fontFamily:"'Cormorant Garamond',serif",fontSize:svc.featured?28:22,fontWeight:700,color:'var(--gold)',whiteSpace:'nowrap'}}>{svc.price}</span>}
+                    </div>
+                    <p style={{color:svc.featured?'rgba(246,241,232,0.65)':'var(--gray)',fontSize:14,lineHeight:1.6}}>{svc.desc}</p>
+                    {svc.featured && <div style={{marginTop:6}}>
+                      {['Hair Cut','Turkish Shave','Face Mask','Steam Hot Towel','Massage','Wash','Blow Dry'].map(i=>(
+                        <span key={i} style={{display:'inline-block',margin:'4px 6px 4px 0',padding:'3px 10px',border:'1px solid rgba(184,131,42,0.4)',borderRadius:20,fontSize:11,letterSpacing:'0.06em',color:'rgba(246,241,232,0.6)'}}>{i}</span>
+                      ))}
+                    </div>}
+                  </div>
+                  <a href="tel:01225287219" style={{
+                    background: svc.featured ? 'var(--gold)' : 'transparent',
+                    color: svc.featured ? 'var(--black)' : 'var(--gold)',
+                    border: svc.featured ? 'none' : '1px solid var(--gold)',
+                    padding: svc.featured ? '12px 28px' : '8px 18px',
+                    borderRadius:4,fontSize:13,fontWeight:600,letterSpacing:'0.06em',
+                    transition:'opacity 0.2s',whiteSpace:'nowrap',
+                  }}
+                    onMouseEnter={e=>e.target.style.opacity='0.8'}
+                    onMouseLeave={e=>e.target.style.opacity='1'}
+                  >Call to Enquire</a>
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+// ─── WHY US ───────────────────────────────────────────────────────────────────
+function WhyUs() {
+  const points = [
+    { icon: '◈', title: 'Fully Qualified Barbers', desc: 'Every member of our team is professionally trained and continually developing their craft.' },
+    { icon: '◈', title: 'Precision Cuts & Fades', desc: 'We obsess over the details — your neckline, your fade, your finish.' },
+    { icon: '◈', title: 'High Hygiene Standards', desc: 'Tools sterilised between every client. A clean shop you can trust.' },
+    { icon: '◈', title: 'Central Bath Location', desc: 'Right in the heart of Bath. Easy to reach by foot, bike, or public transport.' },
+    { icon: '◈', title: 'Consistent Quality', desc: "You'll leave looking sharp every single time. No off days." },
+    { icon: '◈', title: 'Walk-ins Always Welcome', desc: "Can't plan ahead? Just turn up. We'll fit you in." },
+  ];
+  return (
+    <section style={{padding:'96px 0',background:'var(--black)'}}>
+      <div style={{maxWidth:1200,margin:'0 auto',padding:'0 24px'}}>
+        <div id="why-us-grid" style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:80,alignItems:'center'}}>
+          <div className="reveal">
+            <p style={{fontSize:11,letterSpacing:'0.2em',textTransform:'uppercase',color:'var(--gold)',marginBottom:16}}>Why Moda</p>
+            <h2 style={{fontFamily:"'Cormorant Garamond',serif",fontSize:'clamp(36px,4.5vw,54px)',fontWeight:600,color:'#F6F1E8',lineHeight:1.1,marginBottom:24}}>
+              Traditional service with a warmer touch.
+            </h2>
+            <p style={{color:'rgba(246,241,232,0.55)',lineHeight:1.75,fontSize:16,marginBottom:36}}>
+              Precision matters, but so does how the room feels. Moda combines exacting cuts with hospitality, conversation, and the small details that make clients want to return.
+            </p>
+            <a href="tel:01225287219" style={{
+              display:'inline-block',background:'var(--gold)',color:'var(--black)',
+              padding:'13px 30px',borderRadius:4,fontWeight:600,fontSize:14,letterSpacing:'0.07em',
+              transition:'opacity 0.2s',
+            }}
+              onMouseEnter={e=>e.target.style.opacity='0.85'}
+              onMouseLeave={e=>e.target.style.opacity='1'}
+            >Call the Shop</a>
+          </div>
+
+          <div id="why-us-points" style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:2}}>
+            {points.map((p,i) => (
+              <div key={p.title} className="reveal" style={{
+                padding:'28px 24px',background:'rgba(255,255,255,0.03)',
+                borderTop:'1px solid rgba(255,255,255,0.06)',
+                borderLeft: i%2===0 ? 'none' : '1px solid rgba(255,255,255,0.06)',
+                transition:'background 0.2s',
+              }}
+                onMouseEnter={e=>e.currentTarget.style.background='rgba(255,255,255,0.06)'}
+                onMouseLeave={e=>e.currentTarget.style.background='rgba(255,255,255,0.03)'}
+              >
+                <span style={{color:'var(--gold)',fontSize:18,display:'block',marginBottom:12}}>{p.icon}</span>
+                <h4 style={{fontFamily:"'Cormorant Garamond',serif",fontSize:19,fontWeight:600,color:'#F6F1E8',marginBottom:8,lineHeight:1.2}}>{p.title}</h4>
+                <p style={{color:'rgba(246,241,232,0.45)',fontSize:13,lineHeight:1.65}}>{p.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// ─── TEAM ─────────────────────────────────────────────────────────────────────
+function Team() {
+  const barbers = [
+    { initials:'DM', name:'Dylan D. Murat', role:'Director', spec:'Traditional Turkish Barbering', exp:'10+ years', bio:"Founder of Dylans Moda Barbers, Dylan is known for sharp fades, clean beard work, and consistently high standards.", color:'#2B4036', image:'assets/dylan.jpg' },
+    { initials:'EK', name:'Emre K.', role:'Senior Barber', spec:'Skin Fades & Cut Throat Detailing', exp:'8 years', bio:"Emre focuses on precise blends, crisp lines, and modern fades with Turkish finishing touches.", color:'#25354A' },
+    { initials:'YA', name:'Yusuf A.', role:'Barber', spec:'Scissor Work & Beard Shaping', exp:'6 years', bio:"Yusuf delivers neat scissor cuts, balanced beard shaping, and a calm chair-side experience.", color:'#4A3525' },
+  ];
+
+  return (
+    <section id="team" style={{padding:'96px 0',background:'var(--ivory)'}}>
+      <div style={{maxWidth:1200,margin:'0 auto',padding:'0 24px'}}>
+        <div className="reveal" style={{textAlign:'center',marginBottom:64}}>
+          <p style={{fontSize:11,letterSpacing:'0.2em',textTransform:'uppercase',color:'var(--gold)',marginBottom:12}}>The Team</p>
+          <h2 style={{fontFamily:"'Cormorant Garamond',serif",fontSize:'clamp(38px,5vw,56px)',fontWeight:600,color:'var(--black)',marginBottom:16}}>Meet Your Barbers</h2>
+          <p style={{color:'var(--gray)',maxWidth:460,margin:'0 auto',lineHeight:1.7,fontSize:16}}>Skilled, friendly, and passionate about their craft. These are the hands behind every great cut.</p>
+        </div>
+
+        <div id="team-grid" style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(300px,1fr))',gap:28}}>
+          {barbers.map(b => (
+            <div key={b.name} className="reveal" style={{background:'var(--white)',border:'1px solid var(--ivory-dark)',borderRadius:20,overflow:'hidden',transition:'box-shadow 0.25s,transform 0.25s',boxShadow:'0 10px 30px rgba(58,34,17,0.05)'}}
+              onMouseEnter={e=>{e.currentTarget.style.boxShadow='0 12px 36px rgba(0,0,0,0.1)';e.currentTarget.style.transform='translateY(-3px)';}}
+              onMouseLeave={e=>{e.currentTarget.style.boxShadow='none';e.currentTarget.style.transform='none';}}
+            >
+              <div style={{height:240,background:b.color,display:'flex',alignItems:'center',justifyContent:'center',position:'relative'}}>
+                {b.image ? (
+                  <img src={b.image} alt={b.name} style={{width:'100%',height:'100%',objectFit:'cover',filter:'grayscale(0.15) contrast(1.02)'}}/>
+                ) : (
+                  <span style={{fontFamily:"'Cormorant Garamond',serif",fontSize:64,fontWeight:600,color:'rgba(246,241,232,0.18)'}}>{b.initials}</span>
+                )}
+                <div style={{position:'absolute',bottom:0,left:0,right:0,height:60,background:'linear-gradient(to top,var(--white),transparent)'}}/>
+              </div>
+              <div style={{padding:'24px 28px 28px'}}>
+                <div style={{marginBottom:14}}>
+                  <h3 style={{fontFamily:"'Cormorant Garamond',serif",fontSize:26,fontWeight:600,color:'var(--black)'}}>{b.name}</h3>
+                  <p style={{fontSize:12,letterSpacing:'0.1em',textTransform:'uppercase',color:'var(--gold)',marginTop:2}}>{b.role}</p>
+                </div>
+                <div style={{display:'flex',gap:8,flexWrap:'wrap',marginBottom:14}}>
+                  <span style={{padding:'4px 10px',background:'var(--ivory-dark)',borderRadius:20,fontSize:11,color:'var(--gray)'}}>{b.spec}</span>
+                  <span style={{padding:'4px 10px',background:'var(--ivory-dark)',borderRadius:20,fontSize:11,color:'var(--gray)'}}>{b.exp} experience</span>
+                </div>
+                <p style={{color:'var(--gray)',fontSize:14,lineHeight:1.7,marginBottom:20}}>{b.bio}</p>
+                <a href="tel:01225287219" style={{
+                  display:'block',textAlign:'center',
+                  border:'1px solid var(--black)',color:'var(--black)',
+                  padding:'10px',borderRadius:4,fontSize:13,fontWeight:600,letterSpacing:'0.06em',
+                  transition:'background 0.2s,color 0.2s',
+                }}
+                  onMouseEnter={e=>{e.target.style.background='var(--black)';e.target.style.color='#F6F1E8';}}
+                  onMouseLeave={e=>{e.target.style.background='transparent';e.target.style.color='var(--black)';}}
+                >Ask for {b.name.split(' ')[0]}</a>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// ─── REVIEWS ──────────────────────────────────────────────────────────────────
+function Reviews() {
+  const reviews = [
+    { name:'Google Review', rating:5, text:"Absolutely fantastic. Quick, neat, professional and caring. First visit and I loved both the haircut and service.", date:'2024' },
+    { name:'Google Review', rating:5, text:"I have been using Moda for years and will not go anywhere else. No matter which barber cuts my hair, the quality is exceptional.", date:'2024' },
+    { name:'Google Review', rating:5, text:"Brilliant haircut and you get a glass of chai. Proper Turkish barber experience with real attention to detail.", date:'2024' },
+    { name:'Google Review', rating:5, text:"Best barber shop in Bath. Great atmosphere and a haircut that came out exactly right.", date:'2024' },
+    { name:'Google Review', rating:5, text:"They did a fantastic first haircut for my little boy. Patient team and a great result.", date:'2024' },
+    { name:'Google Review', rating:5, text:"Professional, friendly and very skilled. Easy recommendation for anyone in Bath.", date:'2024' },
+  ];
+  const [active, setActive] = useState(0);
+
+  useEffect(() => {
+    const t = setInterval(() => setActive(a => (a+1)%reviews.length), 4500);
+    return () => clearInterval(t);
+  }, []);
+
+  const stars = n => Array(n).fill('★').join('');
+
+  return (
+    <section id="reviews" style={{padding:'96px 0',background:'var(--forest)'}}>
+      <div style={{maxWidth:1200,margin:'0 auto',padding:'0 24px'}}>
+        <div className="reveal" style={{textAlign:'center',marginBottom:56}}>
+          <p style={{fontSize:11,letterSpacing:'0.2em',textTransform:'uppercase',color:'var(--gold)',marginBottom:12}}>What Our Clients Say</p>
+          <h2 style={{fontFamily:"'Cormorant Garamond',serif",fontSize:'clamp(38px,5vw,56px)',fontWeight:600,color:'#F6F1E8',marginBottom:8}}>Trusted by Bath</h2>
+          <div style={{display:'flex',alignItems:'center',justifyContent:'center',gap:10,marginTop:12}}>
+            <span style={{color:'var(--gold)',fontSize:20,letterSpacing:2}}>★★★★★</span>
+            <span style={{color:'rgba(246,241,232,0.6)',fontSize:14}}>5.0 · Google Reviews</span>
+          </div>
+        </div>
+
+        <div className="reveal" style={{maxWidth:720,margin:'0 auto 52px',textAlign:'center'}}>
+          <div style={{
+            background:'rgba(255,255,255,0.06)',border:'1px solid rgba(255,255,255,0.1)',
+            borderRadius:12,padding:'40px 48px',position:'relative',transition:'opacity 0.4s',
+          }}>
+            <span style={{position:'absolute',top:24,left:40,fontFamily:'Georgia,serif',fontSize:72,color:'var(--gold)',opacity:0.3,lineHeight:1}}>"</span>
+            <p style={{color:'rgba(246,241,232,0.88)',fontSize:18,lineHeight:1.75,fontStyle:'italic',marginBottom:24,position:'relative'}}>
+              {reviews[active].text}
+            </p>
+            <div style={{display:'flex',alignItems:'center',justifyContent:'center',gap:12}}>
+              <div style={{width:36,height:36,borderRadius:'50%',background:'var(--gold)',display:'flex',alignItems:'center',justifyContent:'center',fontFamily:"'Cormorant Garamond',serif",fontWeight:700,fontSize:16,color:'var(--black)'}}>
+                G
+              </div>
+              <div style={{textAlign:'left'}}>
+                <div style={{color:'#F6F1E8',fontWeight:500,fontSize:14}}>{reviews[active].name}</div>
+                <div style={{color:'var(--gold)',fontSize:13,letterSpacing:1}}>{stars(reviews[active].rating)}</div>
+              </div>
+            </div>
+          </div>
+          <div style={{display:'flex',justifyContent:'center',gap:8,marginTop:20}}>
+            {reviews.map((_,i) => (
+              <button key={i} onClick={()=>setActive(i)} style={{
+                width: i===active?24:8, height:8, borderRadius:4,
+                background: i===active?'var(--gold)':'rgba(255,255,255,0.2)',
+                border:'none',cursor:'pointer',transition:'all 0.3s',padding:0,
+              }}/>
+            ))}
+          </div>
+        </div>
+
+        <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(280px,1fr))',gap:16}}>
+          {reviews.map((r,i) => (
+            <a key={i} href="https://www.google.com/maps/search/3-4+The+Corridor+Bath+BA1+5AP" target="_blank" rel="noopener noreferrer" className="reveal" style={{
+              background:'rgba(255,255,255,0.04)',border:'1px solid rgba(255,255,255,0.07)',
+              borderRadius:8,padding:'22px 24px',transition:'background 0.2s',display:'block',color:'inherit',
+            }}
+              onMouseEnter={e=>e.currentTarget.style.background='rgba(255,255,255,0.08)'}
+              onMouseLeave={e=>e.currentTarget.style.background='rgba(255,255,255,0.04)'}
+            >
+              <div style={{color:'var(--gold)',fontSize:13,letterSpacing:1,marginBottom:10}}>{stars(r.rating)}</div>
+              <p style={{color:'rgba(246,241,232,0.7)',fontSize:14,lineHeight:1.65,marginBottom:14}}>"{r.text}"</p>
+              <div style={{display:'flex',justifyContent:'space-between',alignItems:'center'}}>
+                <span style={{color:'rgba(246,241,232,0.5)',fontSize:13,fontWeight:500}}>{r.name}</span>
+                <span style={{color:'rgba(246,241,232,0.3)',fontSize:12}}>{r.date}</span>
+              </div>
+            </a>
+          ))}
+        </div>
+
+        <div className="reveal" style={{textAlign:'center',marginTop:40,display:'flex',gap:14,justifyContent:'center',flexWrap:'wrap'}}>
+          <a href="https://www.google.com/maps/search/3-4+The+Corridor+Bath+BA1+5AP" target="_blank" rel="noopener noreferrer" style={{
+            border:'1px solid rgba(246,241,232,0.3)',color:'#F6F1E8',
+            padding:'12px 26px',borderRadius:4,fontSize:14,fontWeight:500,
+            transition:'border-color 0.2s',display:'inline-block',
+          }}
+            onMouseEnter={e=>e.target.style.borderColor='var(--gold)'}
+            onMouseLeave={e=>e.target.style.borderColor='rgba(246,241,232,0.3)'}
+          >Read More Reviews</a>
+          <a href="tel:01225287219" style={{
+            background:'var(--gold)',color:'var(--black)',
+            padding:'12px 26px',borderRadius:4,fontSize:14,fontWeight:600,
+            letterSpacing:'0.06em',transition:'opacity 0.2s',display:'inline-block',
+          }}
+            onMouseEnter={e=>e.target.style.opacity='0.85'}
+            onMouseLeave={e=>e.target.style.opacity='1'}
+          >Call the Shop</a>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// ─── GALLERY ──────────────────────────────────────────────────────────────────
+function Gallery() {
+  const [activeFilter, setActiveFilter] = useState('All');
+  const [lightbox, setLightbox] = useState(null);
+
+  const filters = ['All','Fades','Scissors','Beards','Classic'];
+  const photos = [
+    { url:'https://mlxid0mox9cl.i.optimole.com/w:auto/h:auto/q:mauto/f:avif/https://www.dylansmodabarbers.com/wp-content/uploads/2019/12/12193511_1037765482935329_6820931531747157932_n-2.jpg', cat:'Classic', label:'Shop Interior' },
+    { url:'https://mlxid0mox9cl.i.optimole.com/w:auto/h:auto/q:mauto/f:avif/http://www.dylansmodabarbers.com/wp-content/uploads/2019/12/Screen-Shot-2019-12-04-at-21.28.51-scaled.jpg', cat:'Scissors', label:'Scissor Work' },
+    { url:'https://mlxid0mox9cl.i.optimole.com/w:auto/h:auto/q:mauto/f:avif/http://www.dylansmodabarbers.com/wp-content/uploads/2019/12/Dds9b8NUQAIXrmH.jpg', cat:'Fades', label:'Sharp Fade Finish' },
+    { url:'https://mlxid0mox9cl.i.optimole.com/w:auto/h:auto/q:mauto/f:avif/http://www.dylansmodabarbers.com/wp-content/uploads/2019/12/Barber-Tools.jpg', cat:'Classic', label:'Traditional Tools' },
+    { url:'https://mlxid0mox9cl.i.optimole.com/w:auto/h:auto/q:mauto/f:avif/http://www.dylansmodabarbers.com/wp-content/uploads/2019/12/pexels-photo-1319460.jpeg', cat:'Beards', label:'Beard Detailing' },
+    { url:'https://mlxid0mox9cl.i.optimole.com/w:380/h:380/q:mauto/rt:fill/g:ce/f:avif/https://www.dylansmodabarbers.com/wp-content/uploads/2019/12/55835932_2359465440765320_6916576992305348608_o-1-380x380.jpg', cat:'Fades', label:'Director Dylan' },
+    { url:'https://images.unsplash.com/photo-1562004760-aceed7bb0fe3?w=700&q=80', cat:'Beards', label:'Turkish Shave Ritual' },
+    { url:'https://images.unsplash.com/photo-1622287162716-f311baa1a2b8?w=700&q=80', cat:'Scissors', label:'Texture and Finish' },
+  ];
+
+  const filtered = activeFilter === 'All' ? photos : photos.filter(p => p.cat === activeFilter);
+
+  return (
+    <section id="gallery" style={{padding:'96px 0',background:'var(--ivory)'}}>
+      <div style={{maxWidth:1200,margin:'0 auto',padding:'0 24px'}}>
+        <div className="reveal" style={{textAlign:'center',marginBottom:48}}>
+          <p style={{fontSize:11,letterSpacing:'0.2em',textTransform:'uppercase',color:'var(--gold)',marginBottom:12}}>The Work</p>
+          <h2 style={{fontFamily:"'Cormorant Garamond',serif",fontSize:'clamp(38px,5vw,56px)',fontWeight:600,color:'var(--black)',marginBottom:16}}>Before & After Gallery</h2>
+          <p style={{color:'var(--gray)',maxWidth:440,margin:'0 auto',lineHeight:1.7,fontSize:16}}>Real results from real clients. Every cut speaks for itself.</p>
+        </div>
+
+        <div className="reveal" style={{display:'flex',gap:8,justifyContent:'center',flexWrap:'wrap',marginBottom:36}}>
+          {filters.map(f => (
+            <button key={f} onClick={() => setActiveFilter(f)} style={{
+              padding:'8px 20px',borderRadius:30,fontSize:13,fontWeight:500,letterSpacing:'0.04em',
+              background: activeFilter===f ? 'var(--black)' : 'transparent',
+              color: activeFilter===f ? '#F6F1E8' : 'var(--gray)',
+              border: activeFilter===f ? '1px solid var(--black)' : '1px solid var(--ivory-dark)',
+              transition:'all 0.2s',cursor:'pointer',
+            }}>
+              {f}
+            </button>
+          ))}
+        </div>
+
+        <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(260px,1fr))',gap:12}}>
+          {filtered.map((p,i) => (
+            <div key={i} className="reveal" onClick={() => setLightbox(p)} style={{
+              position:'relative',borderRadius:8,overflow:'hidden',cursor:'pointer',
+              aspectRatio:'4/3',background:'var(--ivory-dark)',
+            }}>
+              <img src={p.url} alt={p.label} style={{width:'100%',height:'100%',objectFit:'cover',display:'block',transition:'transform 0.4s'}}
+                onMouseEnter={e=>e.target.style.transform='scale(1.06)'}
+                onMouseLeave={e=>e.target.style.transform='scale(1)'}
+              />
+              <div style={{position:'absolute',inset:0,background:'linear-gradient(to top,rgba(25,25,23,0.7) 0%,transparent 50%)',opacity:0,transition:'opacity 0.3s',pointerEvents:'none'}}/>
+              <div style={{position:'absolute',bottom:14,left:14,color:'#F6F1E8',fontSize:14,fontWeight:500,pointerEvents:'none'}}>{p.label}</div>
+            </div>
+          ))}
+        </div>
+
+        {lightbox && (
+          <div onClick={() => setLightbox(null)} style={{
+            position:'fixed',inset:0,background:'rgba(0,0,0,0.92)',zIndex:9000,
+            display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer',
+            animation:'fadeIn 0.25s ease',
+          }}>
+            <div style={{maxWidth:'90vw',maxHeight:'90vh',position:'relative'}}>
+              <img src={lightbox.url} alt={lightbox.label} style={{maxWidth:'90vw',maxHeight:'85vh',objectFit:'contain',borderRadius:4}}/>
+              <div style={{textAlign:'center',color:'rgba(246,241,232,0.7)',marginTop:12,fontSize:14}}>{lightbox.label}</div>
+              <button onClick={()=>setLightbox(null)} style={{
+                position:'absolute',top:-16,right:-16,width:36,height:36,borderRadius:'50%',
+                background:'rgba(255,255,255,0.1)',color:'#F6F1E8',fontSize:18,border:'none',cursor:'pointer',
+              }}>×</button>
+            </div>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
+// ─── LOCATION ─────────────────────────────────────────────────────────────────
+function Location() {
+  return (
+    <section id="location" style={{padding:'96px 0',background:'var(--ivory)'}}>
+      <div style={{maxWidth:1200,margin:'0 auto',padding:'0 24px'}}>
+        <div className="reveal" style={{textAlign:'center',marginBottom:56}}>
+          <p style={{fontSize:11,letterSpacing:'0.2em',textTransform:'uppercase',color:'var(--gold)',marginBottom:12}}>Find Us</p>
+          <h2 style={{fontFamily:"'Cormorant Garamond',serif",fontSize:'clamp(38px,5vw,56px)',fontWeight:600,color:'var(--black)'}}>Location & Hours</h2>
+        </div>
+        <div id="location-grid" style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:48,alignItems:'start'}}>
+          <div className="reveal" style={{borderRadius:10,overflow:'hidden',border:'1px solid var(--ivory-dark)',position:'relative',aspectRatio:'4/3',background:'#d4d0c8',display:'flex',alignItems:'center',justifyContent:'center'}}>
+            <iframe
+              src="https://www.google.com/maps?q=3-4+The+Corridor,+Bath+BA1+5AP&output=embed"
+              width="100%" height="100%" style={{border:0,position:'absolute',inset:0}} allowFullScreen loading="lazy"
+              title="Dylans Moda Barbers location"
+            />
+            <div style={{position:'absolute',bottom:0,left:0,right:0,padding:'14px 16px',background:'rgba(25,25,23,0.88)',backdropFilter:'blur(8px)',display:'flex',alignItems:'center',justifyContent:'space-between',gap:12,flexWrap:'wrap'}}>
+              <span style={{color:'rgba(246,241,232,0.8)',fontSize:13}}>📍 3-4 The Corridor, Bath BA1 5AP</span>
+              <a href="https://maps.google.com/?q=3-4+The+Corridor+Bath+BA1+5AP" target="_blank" rel="noopener noreferrer" style={{background:'var(--gold)',color:'var(--black)',padding:'8px 16px',borderRadius:4,fontSize:13,fontWeight:600}}>Get Directions</a>
+            </div>
+          </div>
+
+          <div className="reveal">
+            <div style={{marginBottom:36}}>
+              <h3 style={{fontFamily:"'Cormorant Garamond',serif",fontSize:28,fontWeight:600,color:'var(--black)',marginBottom:20}}>Opening Hours</h3>
+              <div style={{display:'flex',flexDirection:'column',gap:0}}>
+                {[
+                  {day:'Monday',hours:'9:00am – 6:30pm'},
+                  {day:'Tuesday',hours:'9:00am – 6:30pm'},
+                  {day:'Wednesday',hours:'9:00am – 6:30pm'},
+                  {day:'Thursday',hours:'9:00am – 6:30pm'},
+                  {day:'Friday',hours:'9:00am – 6:30pm'},
+                  {day:'Saturday',hours:'9:00am – 6:30pm'},
+                  {day:'Sunday',hours:'10:00am – 4:30pm'},
+                ].map(({day,hours},i)=>{
+                  const today = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][new Date().getDay()];
+                  const isToday = day===today;
+                  return (
+                    <div key={day} style={{
+                      display:'flex',justifyContent:'space-between',padding:'12px 16px',
+                      background: isToday ? 'rgba(184,131,42,0.08)' : i%2===0 ? 'var(--white)' : 'transparent',
+                      borderRadius:4,
+                      borderLeft: isToday ? '3px solid var(--gold)' : '3px solid transparent',
+                    }}>
+                      <span style={{fontWeight: isToday?600:400, color: isToday?'var(--black)':'var(--gray)', fontSize:15}}>{day}{isToday && <span style={{fontSize:11,color:'var(--gold)',marginLeft:8,letterSpacing:'0.08em'}}>TODAY</span>}</span>
+                      <span style={{color: isToday?'var(--gold)':'var(--gray)',fontWeight: isToday?600:400, fontSize:15}}>{hours}</span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div style={{padding:'20px 24px',background:'var(--black)',borderRadius:8,marginBottom:24}}>
+              <p style={{color:'rgba(246,241,232,0.5)',fontSize:13,marginBottom:4}}>Address</p>
+              <p style={{color:'#F6F1E8',fontSize:16,fontWeight:500,marginBottom:2}}>Dylans Moda Barbers</p>
+              <p style={{color:'rgba(246,241,232,0.6)',fontSize:14}}>3-4 The Corridor<br/>Bath BA1 5AP</p>
+            </div>
+
+            <div style={{display:'flex',flexDirection:'column',gap:10}}>
+              <a href="https://maps.google.com/?q=3-4+The+Corridor+Bath+BA1+5AP" target="_blank" rel="noopener noreferrer" style={{display:'block',textAlign:'center',padding:'12px',borderRadius:6,background:'var(--forest)',color:'#F6F1E8',fontWeight:600,fontSize:14,letterSpacing:'0.05em',transition:'opacity 0.2s'}}
+                onMouseEnter={e=>e.target.style.opacity='0.85'} onMouseLeave={e=>e.target.style.opacity='1'}
+              >📍 Get Directions</a>
+              <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:10}}>
+                <a href="tel:01225287219" style={{display:'block',textAlign:'center',padding:'12px',borderRadius:6,border:'1px solid var(--ivory-dark)',color:'var(--black)',fontWeight:500,fontSize:14,transition:'border-color 0.2s'}}
+                  onMouseEnter={e=>e.target.style.borderColor='var(--black)'} onMouseLeave={e=>e.target.style.borderColor='var(--ivory-dark)'}
+                >📞 Call the Shop</a>
+                <a href="https://maps.google.com/?q=3-4+The+Corridor+Bath+BA1+5AP" target="_blank" rel="noopener noreferrer" style={{display:'block',textAlign:'center',padding:'12px',borderRadius:6,background:'var(--gold)',color:'var(--black)',fontWeight:600,fontSize:14,letterSpacing:'0.05em',transition:'opacity 0.2s'}}
+                  onMouseEnter={e=>e.target.style.opacity='0.85'} onMouseLeave={e=>e.target.style.opacity='1'}
+                >Get Directions</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// ─── FAQ ──────────────────────────────────────────────────────────────────────
+function FAQ() {
+  const [open, setOpen] = useState(null);
+  const faqs = [
+    {q:'Do I need an appointment?', a:"Walk-ins are welcomed throughout opening hours. You can also call ahead for quieter times."},
+    {q:'Do you offer traditional Turkish shaves?', a:"Yes. Turkish shave and hot towel services are a core part of the Moda experience."},
+    {q:'What are your most popular services?', a:"Skin Fade Hair Cut, Turkish Shave & Hot Towel, and the Dylans Moda Special are the most requested."},
+    {q:'How long does a visit usually take?', a:"Standard cuts are usually around 30-45 minutes. The Moda Special takes longer for the full treatment."},
+    {q:'Do you have student and children pricing?', a:"Yes. Student and under-11 pricing is available in the haircut menu."},
+    {q:'Where are you based?', a:"You can find us at 3-4 The Corridor, Bath, BA1 5AP in central Bath."},
+    {q:'Can I contact you quickly?', a:"Yes, call us directly on 01225 287219 and the team will help right away."},
+    {q:'Do you do beard trims and line-ups?', a:"Absolutely. Beard trims, line work and designer shaves are all available."},
+  ];
+  return (
+    <section id="faq" style={{padding:'96px 0',background:'var(--ivory-dark)'}}>
+      <div style={{maxWidth:760,margin:'0 auto',padding:'0 24px'}}>
+        <div className="reveal" style={{textAlign:'center',marginBottom:56}}>
+          <p style={{fontSize:11,letterSpacing:'0.2em',textTransform:'uppercase',color:'var(--gold)',marginBottom:12}}>Questions</p>
+          <h2 style={{fontFamily:"'Cormorant Garamond',serif",fontSize:'clamp(38px,5vw,56px)',fontWeight:600,color:'var(--black)'}}>Frequently Asked</h2>
+        </div>
+        <div style={{display:'flex',flexDirection:'column',gap:2}}>
+          {faqs.map((f,i)=>(
+            <div key={i} className="reveal" style={{background:'var(--white)',borderRadius:6,overflow:'hidden',border:'1px solid var(--ivory-dark)'}}>
+              <button onClick={()=>setOpen(open===i?null:i)} style={{
+                width:'100%',display:'flex',justifyContent:'space-between',alignItems:'center',
+                padding:'20px 24px',background:'none',border:'none',cursor:'pointer',textAlign:'left',gap:16,
+              }}>
+                <span style={{fontFamily:"'Cormorant Garamond',serif",fontSize:19,fontWeight:600,color:'var(--black)',lineHeight:1.2}}>{f.q}</span>
+                <span style={{color:'var(--gold)',fontSize:20,flexShrink:0,transform:open===i?'rotate(45deg)':'rotate(0)',transition:'transform 0.3s'}}>+</span>
+              </button>
+              <div style={{maxHeight:open===i?300:0,overflow:'hidden',transition:'max-height 0.4s ease'}}>
+                <p style={{padding:'0 24px 22px',color:'var(--gray)',lineHeight:1.75,fontSize:15}}>{f.a}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+        <div className="reveal" style={{textAlign:'center',marginTop:40}}>
+          <p style={{color:'var(--gray)',fontSize:15,marginBottom:16}}>Still have questions?</p>
+          <a href="tel:01225287219" style={{color:'var(--gold)',fontFamily:"'Cormorant Garamond',serif",fontSize:22,fontWeight:600,letterSpacing:'0.04em'}}>01225 287219</a>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// ─── FINAL CTA ────────────────────────────────────────────────────────────────
+function FinalCTA() {
+  return (
+    <section style={{padding:'96px 24px',background:'var(--black)',textAlign:'center',position:'relative',overflow:'hidden'}}>
+      <div style={{position:'absolute',inset:0,backgroundImage:"url('assets/shop.jpg')",backgroundSize:'cover',backgroundPosition:'center',opacity:0.12}}/>
+      <div style={{position:'relative',zIndex:2}}>
+        <p className="reveal" style={{fontSize:11,letterSpacing:'0.2em',textTransform:'uppercase',color:'var(--gold)',marginBottom:16}}>Don't Wait</p>
+        <h2 className="reveal" style={{fontFamily:"'Cormorant Garamond',serif",fontSize:'clamp(44px,6vw,72px)',fontWeight:600,color:'#F6F1E8',marginBottom:20,lineHeight:1.05}}>
+          Ready for Your<br/>Next Cut?
+        </h2>
+        <p className="reveal" style={{color:'rgba(246,241,232,0.55)',fontSize:17,lineHeight:1.7,maxWidth:400,margin:'0 auto 40px'}}>
+          Walk in any time — or give us a call. No appointment needed.
+        </p>
+        <div className="reveal" style={{display:'flex',gap:14,justifyContent:'center',flexWrap:'wrap'}}>
+          <a href="tel:01225287219" style={{
+            background:'var(--gold)',color:'var(--black)',
+            padding:'16px 40px',borderRadius:4,fontWeight:700,fontSize:16,letterSpacing:'0.07em',
+            transition:'opacity 0.2s',display:'inline-block',
+          }}
+            onMouseEnter={e=>e.target.style.opacity='0.85'} onMouseLeave={e=>e.target.style.opacity='1'}
+          >Call 01225 287219</a>
+          <a href="#location" style={{
+            border:'1px solid rgba(246,241,232,0.3)',color:'#F6F1E8',
+            padding:'16px 36px',borderRadius:4,fontWeight:400,fontSize:16,
+            transition:'border-color 0.2s',display:'inline-block',
+          }}
+            onMouseEnter={e=>e.target.style.borderColor='var(--gold)'} onMouseLeave={e=>e.target.style.borderColor='rgba(246,241,232,0.3)'}
+          >Find Us →</a>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// ─── CONTACT ──────────────────────────────────────────────────────────────────
+function Contact() {
+  const [form, setForm] = useState({name:'',phone:'',email:'',service:'',message:''});
+  const [sent, setSent] = useState(false);
+  const update = k => e => setForm({...form,[k]:e.target.value});
+  const fieldStyle = {
+    width:'100%',padding:'12px 16px',border:'1px solid var(--ivory-dark)',borderRadius:6,
+    fontSize:14,color:'var(--black)',background:'var(--white)',outline:'none',
+    fontFamily:"'Manrope',sans-serif",
+  };
+
+  return (
+    <section id="contact" style={{padding:'96px 0',background:'var(--ivory)'}}>
+      <div style={{maxWidth:1200,margin:'0 auto',padding:'0 24px'}}>
+        <div id="contact-grid" style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:80,alignItems:'start'}}>
+          <div className="reveal">
+            <p style={{fontSize:11,letterSpacing:'0.2em',textTransform:'uppercase',color:'var(--gold)',marginBottom:16}}>Get in Touch</p>
+            <h2 style={{fontFamily:"'Cormorant Garamond',serif",fontSize:'clamp(36px,4vw,50px)',fontWeight:600,color:'var(--black)',marginBottom:20}}>Contact Us</h2>
+            <p style={{color:'var(--gray)',lineHeight:1.75,fontSize:16,marginBottom:32}}>Got a question or a special request? We're here to help.</p>
+            <div style={{display:'flex',flexDirection:'column',gap:20}}>
+              <a href="tel:01225287219" style={{display:'flex',alignItems:'center',gap:14,color:'var(--black)'}}>
+                <div style={{width:44,height:44,borderRadius:'50%',background:'var(--black)',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>
+                  <span style={{color:'var(--gold)',fontSize:18}}>📞</span>
+                </div>
+                <div>
+                  <div style={{fontSize:12,color:'var(--gray)',letterSpacing:'0.08em',textTransform:'uppercase',marginBottom:2}}>Phone</div>
+                  <div style={{fontSize:18,fontFamily:"'Cormorant Garamond',serif",fontWeight:600}}>01225 287219</div>
+                </div>
+              </a>
+              <div style={{display:'flex',alignItems:'center',gap:14}}>
+                <div style={{width:44,height:44,borderRadius:'50%',background:'var(--black)',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>
+                  <span style={{color:'var(--gold)',fontSize:18}}>📍</span>
+                </div>
+                <div>
+                  <div style={{fontSize:12,color:'var(--gray)',letterSpacing:'0.08em',textTransform:'uppercase',marginBottom:2}}>Address</div>
+                  <div style={{fontSize:15,color:'var(--black)'}}>3-4 The Corridor, Bath BA1 5AP</div>
+                </div>
+              </div>
+              <div style={{display:'flex',gap:14,marginTop:8}}>
+                <a href="https://www.facebook.com/dylansmodabarber" target="_blank" rel="noopener noreferrer" style={{width:44,height:44,borderRadius:'50%',background:'var(--forest)',display:'flex',alignItems:'center',justifyContent:'center',color:'#F6F1E8',fontSize:16,transition:'opacity 0.2s'}}
+                  onMouseEnter={e=>e.currentTarget.style.opacity='0.8'} onMouseLeave={e=>e.currentTarget.style.opacity='1'}
+                >f</a>
+                <a href="https://www.instagram.com/modabarberbath/" target="_blank" rel="noopener noreferrer" style={{width:44,height:44,borderRadius:'50%',background:'var(--forest)',display:'flex',alignItems:'center',justifyContent:'center',color:'#F6F1E8',fontSize:14,transition:'opacity 0.2s'}}
+                  onMouseEnter={e=>e.currentTarget.style.opacity='0.8'} onMouseLeave={e=>e.currentTarget.style.opacity='1'}
+                >ig</a>
+              </div>
+            </div>
+          </div>
+
+          <div className="reveal">
+            {sent ? (
+              <div style={{textAlign:'center',padding:'60px 40px',background:'var(--white)',borderRadius:10,border:'1px solid var(--ivory-dark)'}}>
+                <div style={{fontSize:40,marginBottom:16}}>✓</div>
+                <h3 style={{fontFamily:"'Cormorant Garamond',serif",fontSize:28,fontWeight:600,marginBottom:10}}>Message Sent</h3>
+                <p style={{color:'var(--gray)',fontSize:15}}>We'll be in touch shortly. Or call us on 01225 287219.</p>
+              </div>
+            ) : (
+              <form onSubmit={e=>{e.preventDefault();setSent(true);}} style={{display:'flex',flexDirection:'column',gap:14,background:'var(--white)',padding:'36px',borderRadius:10,border:'1px solid var(--ivory-dark)'}}>
+                <div id="contact-name-row" style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:12}}>
+                  <input placeholder="Your Name" required value={form.name} onChange={update('name')} style={fieldStyle}/>
+                  <input placeholder="Phone Number" value={form.phone} onChange={update('phone')} style={fieldStyle}/>
+                </div>
+                <input placeholder="Email Address" type="email" value={form.email} onChange={update('email')} style={fieldStyle}/>
+                <select value={form.service} onChange={update('service')} style={fieldStyle}>
+                  <option value="">Service Interest</option>
+                  {['Haircut','Skin Fade','Beard Trim','Hot Towel Shave','Dylans Moda Special','Other'].map(s=><option key={s}>{s}</option>)}
+                </select>
+                <textarea placeholder="Message or preferred date/time…" rows={4} value={form.message} onChange={update('message')} style={{...fieldStyle,resize:'vertical'}}/>
+                <button type="submit" style={{
+                  background:'var(--black)',color:'#F6F1E8',padding:'14px',borderRadius:6,
+                  fontWeight:600,fontSize:15,letterSpacing:'0.06em',transition:'opacity 0.2s',border:'none',cursor:'pointer',
+                }}
+                  onMouseEnter={e=>e.target.style.opacity='0.85'} onMouseLeave={e=>e.target.style.opacity='1'}
+                >Send Message</button>
+              </form>
+            )}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// ─── FOOTER ───────────────────────────────────────────────────────────────────
+function Footer() {
+  const year = new Date().getFullYear();
+  return (
+    <footer style={{background:'#111110',padding:'60px 0 28px',borderTop:'1px solid rgba(255,255,255,0.06)'}}>
+      <div style={{maxWidth:1200,margin:'0 auto',padding:'0 24px'}}>
+        <div id="footer-grid" style={{display:'grid',gridTemplateColumns:'2fr 1fr 1fr 1fr',gap:48,marginBottom:48}}>
+          <div>
+            <div style={{width:74,height:74,borderRadius:'24px',background:'rgba(247,241,232,0.96)',display:'flex',alignItems:'center',justifyContent:'center',marginBottom:10}}>
+              <img src="assets/logo.png" alt="Dylans Moda Barbers" style={{height:58,width:58,objectFit:'contain'}}/>
+            </div>
+            <div style={{fontFamily:"'Cormorant Garamond',serif",fontSize:22,fontWeight:700,color:'#F6F1E8',letterSpacing:'0.06em',marginBottom:6}}>DYLANS MODA BARBERS</div>
+            <p style={{fontSize:11,letterSpacing:'0.16em',color:'var(--gold)',marginBottom:16}}>THE CORRIDOR · BATH</p>
+            <p style={{color:'rgba(246,241,232,0.4)',fontSize:14,lineHeight:1.7,maxWidth:300}}>Traditional Turkish barbering, complimentary tea on arrival, and sharp finishing work in the heart of Bath.</p>
+            <div style={{display:'flex',gap:10,marginTop:20}}>
+              {[['f','https://www.facebook.com/dylansmodabarber'],['ig','https://www.instagram.com/modabarberbath/']].map(([l,h])=>(
+                <a key={l} href={h} target="_blank" rel="noopener noreferrer" style={{width:36,height:36,borderRadius:'50%',background:'rgba(255,255,255,0.06)',display:'flex',alignItems:'center',justifyContent:'center',color:'rgba(246,241,232,0.6)',fontSize:12,transition:'background 0.2s'}}
+                  onMouseEnter={e=>e.currentTarget.style.background='var(--gold)'} onMouseLeave={e=>e.currentTarget.style.background='rgba(255,255,255,0.06)'}
+                >{l}</a>
+              ))}
+            </div>
+          </div>
+          {[
+            {heading:'Quick Links', links:[['About','#about'],['Services','#services'],['Our Barbers','#team'],['Gallery','#gallery'],['Reviews','#reviews'],['Location','#location'],['Contact','#contact']]},
+            {heading:'Services', links:[['Haircuts','#services'],['Skin Fades','#services'],['Beard Trims','#services'],['Hot Towel Shave','#services'],['Dylans Moda Special','#services']]},
+            {heading:'Contact', links:[['01225 287219','tel:01225287219'],['3-4 The Corridor','#location'],['Bath BA1 5AP','#location'],['Mon-Sat: 9am-6:30pm','#location'],['Sunday: 10am-4:30pm','#location']]},
+          ].map(col=>(
+            <div key={col.heading}>
+              <h4 style={{fontSize:11,letterSpacing:'0.14em',textTransform:'uppercase',color:'rgba(246,241,232,0.4)',marginBottom:16}}>{col.heading}</h4>
+              <div style={{display:'flex',flexDirection:'column',gap:10}}>
+                {col.links.map(([label,href])=>(
+                  <a key={label} href={href} style={{color:'rgba(246,241,232,0.55)',fontSize:14,transition:'color 0.2s'}}
+                    onMouseEnter={e=>e.target.style.color='var(--gold)'} onMouseLeave={e=>e.target.style.color='rgba(246,241,232,0.55)'}
+                  >{label}</a>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+        <div style={{borderTop:'1px solid rgba(255,255,255,0.06)',paddingTop:20,display:'flex',justifyContent:'space-between',alignItems:'center',flexWrap:'wrap',gap:12}}>
+          <p style={{color:'rgba(246,241,232,0.25)',fontSize:13}}>© {year} Dylans Moda Barbers. All rights reserved.</p>
+          <div style={{display:'flex',gap:20}}>
+            {['Privacy Policy','Terms of Service'].map(l=>(
+              <a key={l} href="#" style={{color:'rgba(246,241,232,0.25)',fontSize:13,transition:'color 0.2s'}}
+                onMouseEnter={e=>e.target.style.color='rgba(246,241,232,0.6)'} onMouseLeave={e=>e.target.style.color='rgba(246,241,232,0.25)'}
+              >{l}</a>
+            ))}
+          </div>
+        </div>
+      </div>
+    </footer>
+  );
+}
+
+// ─── APP ──────────────────────────────────────────────────────────────────────
+function App() {
+  return (
+    <React.Fragment>
+      <Header />
+      <Hero />
+      <ConversionBar />
+      <About />
+      <Services />
+      <WhyUs />
+      <Team />
+      <Reviews />
+      <Gallery />
+      <Location />
+      <FAQ />
+      <FinalCTA />
+      <Contact />
+      <Footer />
+    </React.Fragment>
+  );
+}
+
+const root = ReactDOM.createRoot(document.getElementById('root'));
+root.render(<App />);
+</script>
+
+<script>
+// Tweaks system
+const TWEAK_DEFAULTS = {
+  accentColor: "#c06f3b",
+  headerStyle: "dark",
+  showPricing: true,
+  animations: true
+};
+
+function applyTweaks(t) {
+  document.documentElement.style.setProperty('--gold', t.accentColor || TWEAK_DEFAULTS.accentColor);
+  document.documentElement.style.setProperty('--gold-light', t.accentColor || TWEAK_DEFAULTS.accentColor);
+  window.__tweaks = Object.assign({}, TWEAK_DEFAULTS, t);
+  window.dispatchEvent(new CustomEvent('tweaksChanged', { detail: window.__tweaks }));
+}
+window.__tweaks = { ...TWEAK_DEFAULTS };
+applyTweaks(TWEAK_DEFAULTS);
+
+document.addEventListener('DOMContentLoaded', () => {
+  const ta = document.getElementById('tw-accent');
+  const th = document.getElementById('tw-header');
+  const tp = document.getElementById('tw-pricing');
+  const tan = document.getElementById('tw-animations');
+  if (ta) ta.addEventListener('input', e => applyTweaks({...window.__tweaks, accentColor: e.target.value}));
+  if (th) th.addEventListener('change', e => applyTweaks({...window.__tweaks, headerStyle: e.target.value}));
+  if (tp) tp.addEventListener('change', e => {
+    const t = {...window.__tweaks, showPricing: e.target.checked};
+    applyTweaks(t);
+    window.dispatchEvent(new CustomEvent('tweaksChanged', {detail:t}));
+  });
+  if (tan) tan.addEventListener('change', e => applyTweaks({...window.__tweaks, animations: e.target.checked}));
+
+  // Intersection observer for reveal animations
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); } });
+  }, { threshold: 0.1 });
+  const observe = () => document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+  observe();
+  setTimeout(observe, 1000);
+  setTimeout(observe, 2500);
+});
+
+// Tweaks panel toggle (double-click anywhere to open on desktop)
+document.addEventListener('keydown', e => {
+  if (e.key === 'T' && e.shiftKey) document.getElementById('tweaks-panel').classList.toggle('open');
+});
+</script>
+</body>
+</html>
+
